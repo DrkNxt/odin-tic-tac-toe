@@ -182,15 +182,17 @@ function GameManager(name1, name2) {
 }
 
 const domManager = function DOMManager() {
-    const game = GameManager("Player 1", "Player 2");
+    let game;
 
     const domGameBoard = document.querySelector("#game-board");
 
     const mainMenu = document.querySelector("#main-menu");
 
+    const player1Input = document.querySelector("#player-1-name-input");
     const player1Scoreboard = document.querySelector("#player-1-scoreboard");
     const player1Score = document.querySelector("#player-1-score");
     const player1Name = document.querySelector("#player-1-name");
+    const player2Input = document.querySelector("#player-2-name-input");
     const player2Scoreboard = document.querySelector("#player-2-scoreboard");
     const player2Score = document.querySelector("#player-2-score");
     const player2Name = document.querySelector("#player-2-name");
@@ -198,18 +200,33 @@ const domManager = function DOMManager() {
     const endScreen = document.querySelector("#end-screen");
     const endMessage = document.querySelector("#end-message");
 
+    const startButton = document.querySelector("#start-button");
     const resetButtons = document.querySelectorAll(".reset-button");
     const mainMenuButtons = document.querySelectorAll(".main-menu-button");
-    
-    for (let i=0; i<game.gameBoard.getRows(); i++) {
-        for (let j=0; j<game.gameBoard.getCols(); j++) {
-            domGameBoard.appendChild(initializeCell(i,j));
+
+    function initializeGame(name1, name2) {
+        domGameBoard.innerHTML = '';
+        if (name1 == "") {
+            name1 = "Player 1";
         }
+        if (name2 == "") {
+            name2 = "Player 2";
+        }
+        game = GameManager(name1, name2);
+
+        for (let i=0; i<game.gameBoard.getRows(); i++) {
+            for (let j=0; j<game.gameBoard.getCols(); j++) {
+                domGameBoard.appendChild(initializeCell(i,j));
+            }
+        }
+
+        game.resetGame();
+        updateAllCells();
+        player1Score.textContent = game.players[0].getScore();
+        player2Score.textContent = game.players[1].getScore();
+        player1Name.textContent = `${game.players[0].getName()} (X)`;
+        player2Name.textContent = `${game.players[1].getName()} (O)`;
     }
-
-    player1Name.textContent = game.players[0].getName() + player1Name.textContent;
-    player2Name.textContent = game.players[1].getName() + player2Name.textContent;
-
 
     function initializeCell(row, col) {
         let cell = document.createElement("div");
@@ -257,6 +274,11 @@ const domManager = function DOMManager() {
         }
     }
 
+    startButton.addEventListener("click", (e) => {
+        initializeGame(player1Input.value, player2Input.value);
+        mainMenu.close();
+    })
+
     for (let resetButton of resetButtons) {
         resetButton.addEventListener("click", (e) => {
             game.resetGame();
@@ -268,10 +290,9 @@ const domManager = function DOMManager() {
     for (let mainMenuButton of mainMenuButtons) {
         mainMenuButton.addEventListener("click", (e) => {
             endScreen.close();
-            console.log("main menu")
+            mainMenu.showModal();
         });
     }
 
-    game.resetGame();
-    updateCell();
+    mainMenu.showModal();
 }();
