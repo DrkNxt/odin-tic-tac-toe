@@ -8,11 +8,33 @@ body {
     margin: 0;
 }
 
+h1 {
+    justify-self: center;
+}
+
 .game-board {
     display: grid;
     grid-template-columns: repeat(3, 120px);
     grid-template-rows: repeat(3, 120px);
     gap: 5px;
+}
+
+.game-scores {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 18px;
+}
+
+.active-player {
+    font-weight: bold;
+    color: green;
+}
+
+.score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .game-cell {

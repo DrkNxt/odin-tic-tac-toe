@@ -3,6 +3,8 @@ function GameManager(name1, name2) {
     let currentGameState;
     let activePlayer;
 
+    const getGameState = () => currentGameState;
+
     // The game board object represents the current state of each cell
     const gameBoard = function GameBoard() {
         const rows = 3;
@@ -88,11 +90,14 @@ function GameManager(name1, name2) {
         if (currentGameState == 0 && gameBoard.fillCell(row, col, players[activePlayer])) {
             activePlayer = (activePlayer + 1) % players.length;
             currentGameState = gameState();
-            if (currentGameState != 0) {
-                console.log(`Game over: ${currentGameState}`);
+            switch (currentGameState) {
+                case 0: return true;
+                case -1: return true;
+                default: players[currentGameState-1].increaseScore();
             }
-            console.log(gameBoard.displayBoard());
+            return true;
         }
+        return false;
     }
 
     /**Check if the game is over
@@ -173,21 +178,38 @@ function GameManager(name1, name2) {
         activePlayer = Math.floor(Math.random() * players.length);
     }
 
-    return { gameBoard, players, getActivePlayer, makeTurn, resetGame };
+    return { gameBoard, players, getActivePlayer, makeTurn, resetGame, getGameState };
 }
 
 const domManager = function DOMManager() {
     const game = GameManager("Player 1", "Player 2");
-    game.resetGame();
 
     const domGameBoard = document.querySelector("#game-board");
-    const resetButton = document.querySelector("#reset-button");
+
+    const mainMenu = document.querySelector("#main-menu");
+
+    const player1Scoreboard = document.querySelector("#player-1-scoreboard");
+    const player1Score = document.querySelector("#player-1-score");
+    const player1Name = document.querySelector("#player-1-name");
+    const player2Scoreboard = document.querySelector("#player-2-scoreboard");
+    const player2Score = document.querySelector("#player-2-score");
+    const player2Name = document.querySelector("#player-2-name");
+
+    const endScreen = document.querySelector("#end-screen");
+    const endMessage = document.querySelector("#end-message");
+
+    const resetButtons = document.querySelectorAll(".reset-button");
+    const mainMenuButtons = document.querySelectorAll(".main-menu-button");
     
     for (let i=0; i<game.gameBoard.getRows(); i++) {
         for (let j=0; j<game.gameBoard.getCols(); j++) {
             domGameBoard.appendChild(initializeCell(i,j));
         }
     }
+
+    player1Name.textContent = game.players[0].getName() + player1Name.textContent;
+    player2Name.textContent = game.players[1].getName() + player2Name.textContent;
+
 
     function initializeCell(row, col) {
         let cell = document.createElement("div");
@@ -196,17 +218,36 @@ const domManager = function DOMManager() {
         cell.dataset.col = col;
 
         cell.addEventListener("click", (e) => {
-            game.makeTurn(e.target.dataset.row, e.target.dataset.col);
-            updateCell(e.target)
+            if (game.makeTurn(e.target.dataset.row, e.target.dataset.col)) {
+                updateCell(e.target)
+            }
         });
         return cell;
     }
 
     function updateCell(cell) {
+        if (game.getActivePlayer() == 0) {
+            player1Scoreboard.classList.add("active-player");
+            player2Scoreboard.classList.remove("active-player");
+        }else {
+            player1Scoreboard.classList.remove("active-player");
+            player2Scoreboard.classList.add("active-player");
+        }
+
         switch (game.gameBoard.getBoard()[cell.dataset.row][cell.dataset.col].getOwner()) {
             case 1: cell.textContent = "X"; break;
             case 2: cell.textContent = "O"; break;
             default: cell.textContent = ""; break;
+        }
+        if (game.getGameState() != 0) {
+            player1Score.textContent = game.players[0].getScore();
+            player2Score.textContent = game.players[1].getScore();
+            endScreen.showModal();
+            switch (game.getGameState()) {
+                case 1: endMessage.textContent = `${game.players[0].getName()} wins!`; break;
+                case 2: endMessage.textContent = `${game.players[1].getName()} wins!`; break;
+                case -1: endMessage.textContent = `Draw!`; break;
+            }
         }
     }
 
@@ -214,12 +255,23 @@ const domManager = function DOMManager() {
         for (let cell of document.querySelectorAll(".game-cell")) {
             updateCell(cell);
         }
-        
     }
 
-    resetButton.addEventListener("click", (e) => {
-        game.resetGame();
-        updateAllCells();
-        console.log("reset");
-    });
+    for (let resetButton of resetButtons) {
+        resetButton.addEventListener("click", (e) => {
+            game.resetGame();
+            updateAllCells();
+            endScreen.close();
+        });
+    }
+
+    for (let mainMenuButton of mainMenuButtons) {
+        mainMenuButton.addEventListener("click", (e) => {
+            endScreen.close();
+            console.log("main menu")
+        });
+    }
+
+    game.resetGame();
+    updateCell();
 }();
