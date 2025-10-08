@@ -1,6 +1,7 @@
 function GameManager(name1, name2) {
 
-    let currentGameState = 0;
+    let currentGameState;
+    let activePlayer;
 
     // The game board object represents the current state of each cell
     const gameBoard = function GameBoard() {
@@ -80,8 +81,6 @@ function GameManager(name1, name2) {
         return [player1, player2]
     }();
 
-    let activePlayer = 0;
-
     const getActivePlayer = () => activePlayer;
 
     const makeTurn = (row, col) => {
@@ -92,6 +91,7 @@ function GameManager(name1, name2) {
             if (currentGameState != 0) {
                 console.log(`Game over: ${currentGameState}`);
             }
+            console.log(gameBoard.displayBoard());
         }
     }
 
@@ -144,9 +144,9 @@ function GameManager(name1, name2) {
             return symbol;
         }
 
-        symbol = currentBoard[0][gameBoard.getRows()];
+        symbol = currentBoard[0][gameBoard.getRows()-1];
         for (let i=1; i<gameBoard.getRows(); i++) {
-            if (symbol != currentBoard[i][gameBoard.getCols()-i]) {
+            if (symbol != currentBoard[i][gameBoard.getCols()-i-1]) {
                 symbol = 0;
                 break;
             }
@@ -167,7 +167,59 @@ function GameManager(name1, name2) {
         return -1;
     }
 
-    return { gameBoard, players, getActivePlayer, makeTurn };
+    const resetGame = () => {
+        gameBoard.resetBoard();
+        currentGameState = 0;
+        activePlayer = Math.floor(Math.random() * players.length);
+    }
+
+    return { gameBoard, players, getActivePlayer, makeTurn, resetGame };
 }
 
-const game = GameManager("Player 1", "Player 2");
+const domManager = function DOMManager() {
+    const game = GameManager("Player 1", "Player 2");
+    game.resetGame();
+
+    const domGameBoard = document.querySelector("#game-board");
+    const resetButton = document.querySelector("#reset-button");
+    
+    for (let i=0; i<game.gameBoard.getRows(); i++) {
+        for (let j=0; j<game.gameBoard.getCols(); j++) {
+            domGameBoard.appendChild(initializeCell(i,j));
+        }
+    }
+
+    function initializeCell(row, col) {
+        let cell = document.createElement("div");
+        cell.classList.add("game-cell");
+        cell.dataset.row = row;
+        cell.dataset.col = col;
+
+        cell.addEventListener("click", (e) => {
+            game.makeTurn(e.target.dataset.row, e.target.dataset.col);
+            updateCell(e.target)
+        });
+        return cell;
+    }
+
+    function updateCell(cell) {
+        switch (game.gameBoard.getBoard()[cell.dataset.row][cell.dataset.col].getOwner()) {
+            case 1: cell.textContent = "X"; break;
+            case 2: cell.textContent = "O"; break;
+            default: cell.textContent = ""; break;
+        }
+    }
+
+    function updateAllCells() {
+        for (let cell of document.querySelectorAll(".game-cell")) {
+            updateCell(cell);
+        }
+        
+    }
+
+    resetButton.addEventListener("click", (e) => {
+        game.resetGame();
+        updateAllCells();
+        console.log("reset");
+    });
+}();
