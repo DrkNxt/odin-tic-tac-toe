@@ -23,25 +23,31 @@
                 <button class="start-button" id="start-button">Start Game</button>
             </form>
         </dialog>
-        <dialog id="end-screen" closedby="none">
+        <dialog class="end-screen" id="end-screen" closedby="none">
             <p id="end-message"></p>
-            <button class="reset-button">Play Again</button>
-            <button class="main-menu-button">Main Menu</button>
+            <div class="buttons">
+                <button class="reset-button start-button">Play Again</button>
+                <button class="main-menu-button">Main Menu</button>
+            </div>
         </dialog>
         <h1>Tic Tac Toe</h1>
         <div class="game-scores">
             <div class="score" id="player-1-scoreboard">
-                <span id="player-1-name"> (X)</span>
-                <span id="player-1-score">0</span>
+                <span class="player-background">X</span>
+                <span class="player-name" id="player-1-name"></span>
+                <span class="player-score" id="player-1-score">0</span>
             </div>
             <div class="score" id="player-2-scoreboard">
-                <span id="player-2-name"> (O)</span>
-                <span id="player-2-score">0</span>
+                <span class="player-background">O</span>
+                <span class="player-name" id="player-2-name"></span>
+                <span class="player-score" id="player-2-score">0</span>
             </div>
         </div>
         <div class="game-board" id="game-board"></div>
-        <button class="reset-button">Reset Game</button>
-        <button class="main-menu-button">Main Menu</button>
+        <div class="buttons">
+            <button class="reset-button">Reset Game</button>
+            <button class="main-menu-button">Main Menu</button>
+        </div>
     </div>
 </body>
 </html>

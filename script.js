@@ -189,11 +189,9 @@ const domManager = function DOMManager() {
     const mainMenu = document.querySelector("#main-menu");
 
     const player1Input = document.querySelector("#player-1-name-input");
-    const player1Scoreboard = document.querySelector("#player-1-scoreboard");
     const player1Score = document.querySelector("#player-1-score");
     const player1Name = document.querySelector("#player-1-name");
     const player2Input = document.querySelector("#player-2-name-input");
-    const player2Scoreboard = document.querySelector("#player-2-scoreboard");
     const player2Score = document.querySelector("#player-2-score");
     const player2Name = document.querySelector("#player-2-name");
 
@@ -224,8 +222,8 @@ const domManager = function DOMManager() {
         updateAllCells();
         player1Score.textContent = game.players[0].getScore();
         player2Score.textContent = game.players[1].getScore();
-        player1Name.textContent = `${game.players[0].getName()} (X)`;
-        player2Name.textContent = `${game.players[1].getName()} (O)`;
+        player1Name.textContent = game.players[0].getName();
+        player2Name.textContent = game.players[1].getName();
     }
 
     function initializeCell(row, col) {
@@ -244,11 +242,11 @@ const domManager = function DOMManager() {
 
     function updateCell(cell) {
         if (game.getActivePlayer() == 0) {
-            player1Scoreboard.classList.add("active-player");
-            player2Scoreboard.classList.remove("active-player");
+            player1Name.classList.add("active-player");
+            player2Name.classList.remove("active-player");
         }else {
-            player1Scoreboard.classList.remove("active-player");
-            player2Scoreboard.classList.add("active-player");
+            player1Name.classList.remove("active-player");
+            player2Name.classList.add("active-player");
         }
 
         switch (game.gameBoard.getBoard()[cell.dataset.row][cell.dataset.col].getOwner()) {
